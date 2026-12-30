@@ -1,0 +1,184 @@
+:root {
+  --night: #0d0722;
+  --night-2: #1a1038;
+  --ink: #1b1233;
+  --ink-soft: #625a78;
+  --violet: #5b35c8;
+  --violet-bright: #a58bff;
+  --gold: #ffc53d;
+  --paper: #f5f3fa;
+  --card: #ffffff;
+  --line: #dfd9ec;
+  --win: #187a4b;
+  --loss: #b3263d;
+
+  --series-1: #5b35c8;
+  --series-2: #d6336c;
+  --series-3: #b7791f;
+  --series-muted: #a9a2bb;
+
+  --display: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
+  --body: 'Hanken Grotesk Variable', system-ui, sans-serif;
+
+  --text-s: 0.875rem;
+  --h3: clamp(1.5rem, 1.3rem + 0.7vw, 1.9rem);
+  --h2: clamp(2.1rem, 1.6rem + 2vw, 3.4rem);
+  --h1: clamp(3.4rem, 2.2rem + 5.2vw, 7rem);
+
+  --gutter: clamp(1.1rem, 4vw, 3rem);
+  --section: clamp(3rem, 2rem + 4vw, 6rem);
+  --radius: 10px;
+  --header: 68px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: calc(var(--header) + 1rem);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  padding-top: var(--header);
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.55 var(--body);
+  font-synthesis: none;
+}
+
+body.no-scroll {
+  overflow: hidden;
+}
+
+main:focus {
+  outline: none;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--h1);
+  line-height: 0.86;
+}
+
+h2 {
+  font-size: var(--h2);
+}
+
+h3 {
+  font-size: var(--h3);
+  line-height: 1.02;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+ul,
+ol,
+dl,
+dd,
+figure,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  list-style: none;
+}
+
+a {
+  color: var(--violet);
+  text-underline-offset: 0.18em;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+svg {
+  display: block;
+}
+
+:focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.hero :focus-visible,
+.header :focus-visible,
+.matchday :focus-visible,
+.match-hero :focus-visible,
+.builder :focus-visible,
+.player :focus-visible,
+.page-head :focus-visible,
+.finals:focus-visible,
+.footer :focus-visible {
+  outline-color: var(--gold);
+}
+
+.wrap {
+  width: 100%;
+  max-width: calc(1240px + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  padding-block: var(--section);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 60;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.6rem 1rem;
+  background: var(--gold);
+  color: var(--night);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
