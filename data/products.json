@@ -1,0 +1,10 @@
+[
+  { "id": "shirt", "name": "Home shirt", "price": 90, "wasPrice": 110, "stock": 60, "blurb": "White with purple trim. Add any name and number." },
+  { "id": "boots", "name": "Football boots", "price": 85, "wasPrice": null, "stock": 24, "blurb": "Moulded studs for firm ground." },
+  { "id": "ball", "name": "Champions ball", "price": 32, "wasPrice": 45, "stock": 40, "blurb": "Size 5, machine stitched." },
+  { "id": "scarf", "name": "Supporters scarf", "price": 18, "wasPrice": null, "stock": 120, "blurb": "Double-knit. Made to be held up." },
+  { "id": "gloves", "name": "Goalkeeper gloves", "price": 38, "wasPrice": null, "stock": 18, "blurb": "Latex palm with a wide wrist strap." },
+  { "id": "vest", "name": "Training vest", "price": 28, "wasPrice": null, "stock": 35, "blurb": "Sleeveless, light and quick to dry." },
+  { "id": "bibs", "name": "Training bibs, set of 10", "price": 42, "wasPrice": 50, "stock": 15, "blurb": "Five purple, five gold." },
+  { "id": "mannequin", "name": "Free-kick mannequin", "price": 64, "wasPrice": 80, "stock": 8, "blurb": "Stands 1.75 m. Never jumps early." }
+]

@@ -1,0 +1,38 @@
+{
+  "asOf": "2026-12-30",
+  "standings": [
+    { "team": "BAR", "p": 18, "pts": 51 },
+    { "team": "RMA", "p": 18, "pts": 43 },
+    { "team": "ATM", "p": 18, "pts": 38 },
+    { "team": "BET", "p": 17, "pts": 31 },
+    { "team": "SEV", "p": 17, "pts": 29 },
+    { "team": "ATH", "p": 17, "pts": 27 }
+  ],
+  "league": {
+    "RMA-VIL": { "score": [1, 0] },
+    "RMA-SEV": { "score": [4, 1] },
+    "BAR-RMA": { "score": [1, 2] },
+    "RAC-RMA": { "score": [0, 3] },
+    "VAL-RMA": { "date": "2026-11-07", "score": [0, 3] },
+    "RMA-CEL": { "date": "2026-11-21", "score": [2, 1] },
+    "RMA-ALA": { "date": "2026-11-28", "score": [1, 2] },
+    "RSO-RMA": { "date": "2026-12-02", "score": [0, 4] },
+    "ATH-RMA": { "date": "2026-12-06", "score": [1, 1] },
+    "RMA-OSA": { "score": [5, 0] },
+    "DEP-RMA": { "score": [0, 3] },
+    "RMA-GET": { "date": "2027-01-03", "time": "16:15" },
+    "RMA-LEV": { "date": "2027-01-09", "time": "21:00" }
+  },
+  "cups": [
+    { "id": "ucl-1", "competition": "ucl", "round": "League phase 1", "date": "2026-09-08", "time": null, "home": "RMA", "away": "INT", "score": [2, 1] },
+    { "id": "ucl-2", "competition": "ucl", "round": "League phase 2", "date": "2026-10-15", "time": null, "home": "ROM", "away": "RMA", "score": [3, 4] },
+    { "id": "ucl-3", "competition": "ucl", "round": "League phase 3", "date": "2026-10-22", "time": null, "home": "RMA", "away": "RBL", "score": [4, 1] },
+    { "id": "ucl-4", "competition": "ucl", "round": "League phase 4", "date": "2026-11-04", "time": null, "home": "AEK", "away": "RMA", "score": [2, 3] },
+    { "id": "ucl-5", "competition": "ucl", "round": "League phase 5", "date": "2026-11-24", "time": null, "home": "RMA", "away": "PSV", "score": [5, 1] },
+    { "id": "ucl-6", "competition": "ucl", "round": "League phase 6", "date": "2026-12-09", "time": null, "home": "ARS", "away": "RMA", "score": [2, 4] },
+    { "id": "copa-1", "competition": "copa", "round": "Round of 32", "date": "2026-12-17", "time": null, "home": "AVI", "away": "RMA", "score": [1, 3] },
+    { "id": "copa-2", "competition": "copa", "round": "Round of 16", "date": "2027-01-06", "time": "21:00", "home": "EUR", "away": "RMA", "score": null },
+    { "id": "ucl-7", "competition": "ucl", "round": "League phase 7", "date": "2027-01-19", "time": "21:00", "home": "RMA", "away": "LSK", "score": null },
+    { "id": "ucl-8", "competition": "ucl", "round": "League phase 8", "date": "2027-01-27", "time": "21:00", "home": "SHK", "away": "RMA", "score": null }
+  ]
+}

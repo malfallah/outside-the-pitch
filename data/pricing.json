@@ -1,0 +1,17 @@
+{
+  "tickets": {
+    "liga": { "front": 650, "middle": 480, "back": 250 },
+    "ucl": { "front": 750, "middle": 540, "back": 300 },
+    "copa": { "front": 700, "middle": 520, "back": 275 }
+  },
+  "maxTicketsPerMatch": 6,
+  "tierCapacity": 400,
+  "points": {
+    "redeemBlock": 200,
+    "redeemValue": 50,
+    "spendBlock": 500,
+    "spendReward": 200,
+    "exactPrediction": 700,
+    "quizPerCorrect": 40
+  }
+}

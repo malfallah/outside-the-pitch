@@ -1,0 +1,27 @@
+{
+  "totals": [
+    { "name": "European Cup / Champions League", "count": 15 },
+    { "name": "La Liga", "count": 36 },
+    { "name": "Copa del Rey", "count": 20 },
+    { "name": "Supercopa de España", "count": 13 },
+    { "name": "UEFA Super Cup", "count": 6 },
+    { "name": "UEFA Cup", "count": 2 }
+  ],
+  "europeanCups": [
+    { "year": 1956, "opponent": "Reims", "score": "4–3", "city": "Paris" },
+    { "year": 1957, "opponent": "Fiorentina", "score": "2–0", "city": "Madrid" },
+    { "year": 1958, "opponent": "Milan", "score": "3–2", "city": "Brussels", "note": "after extra time" },
+    { "year": 1959, "opponent": "Reims", "score": "2–0", "city": "Stuttgart" },
+    { "year": 1960, "opponent": "Eintracht Frankfurt", "score": "7–3", "city": "Glasgow" },
+    { "year": 1966, "opponent": "Partizan", "score": "2–1", "city": "Brussels" },
+    { "year": 1998, "opponent": "Juventus", "score": "1–0", "city": "Amsterdam" },
+    { "year": 2000, "opponent": "Valencia", "score": "3–0", "city": "Paris" },
+    { "year": 2002, "opponent": "Bayer Leverkusen", "score": "2–1", "city": "Glasgow" },
+    { "year": 2014, "opponent": "Atlético Madrid", "score": "4–1", "city": "Lisbon", "note": "after extra time" },
+    { "year": 2016, "opponent": "Atlético Madrid", "score": "1–1", "city": "Milan", "note": "5–3 on penalties" },
+    { "year": 2017, "opponent": "Juventus", "score": "4–1", "city": "Cardiff" },
+    { "year": 2018, "opponent": "Liverpool", "score": "3–1", "city": "Kyiv" },
+    { "year": 2022, "opponent": "Liverpool", "score": "1–0", "city": "Paris" },
+    { "year": 2024, "opponent": "Borussia Dortmund", "score": "2–0", "city": "London" }
+  ]
+}
