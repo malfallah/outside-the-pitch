@@ -1,0 +1,15 @@
+{
+  "name": "husen-17/outside-the-pitch-api",
+  "description": "JSON API for the Outside the Pitch fan club",
+  "type": "project",
+  "license": "MIT",
+  "require": { "php": ">=8.2", "ext-pdo": "*", "ext-pdo_mysql": "*" },
+  "require-dev": { "phpunit/phpunit": "^11.5" },
+  "autoload": { "psr-4": { "OutsideThePitch\\": "src/" }, "files": ["src/env.php"] },
+  "autoload-dev": { "psr-4": { "OutsideThePitch\\Tests\\": "tests/" } },
+  "scripts": {
+    "setup-db": "php bin/setup.php",
+    "serve": ["Composer\\Config::disableProcessTimeout", "php -S localhost:8000 public/index.php"],
+    "test": "phpunit"
+  }
+}
