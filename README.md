@@ -5,10 +5,10 @@
   call the score, share a car, and replay fourteen seasons of real results.
 </p>
 
-<h3 align="center"><a href="https://husen-17.github.io/Fan-s-Football-Club-Website/">husen-17.github.io/Fan-s-Football-Club-Website</a></h3>
+<h3 align="center"><a href="https://malfallah.github.io/outside-the-pitch/">malfallah.github.io/outside-the-pitch</a></h3>
 
 <p align="center">
-  <a href="https://github.com/Husen-17/Fan-s-Football-Club-Website/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Husen-17/Fan-s-Football-Club-Website/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/malfallah/outside-the-pitch/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/malfallah/outside-the-pitch/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="React 19" src="https://img.shields.io/badge/React-19-5B35C8">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.9-5B35C8">
   <img alt="Three.js" src="https://img.shields.io/badge/Three.js-r188-5B35C8">
@@ -67,8 +67,8 @@ The live site is a full demo. Accounts, orders and predictions are stored in you
 You need Node 22 or newer.
 
 ```bash
-git clone https://github.com/Husen-17/Fan-s-Football-Club-Website.git
-cd Fan-s-Football-Club-Website
+git clone https://github.com/malfallah/outside-the-pitch.git
+cd outside-the-pitch
 npm install
 npm run dev
 ```

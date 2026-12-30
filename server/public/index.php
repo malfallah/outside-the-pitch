@@ -24,7 +24,7 @@ session_name('otp_session');
 session_start(['use_strict_mode' => true]);
 
 $sendReset = static function (string $email, string $token): void {
-    $link = rtrim(getenv('APP_URL') ?: 'http://localhost:5173/Fan-s-Football-Club-Website', '/') . '/reset?token=' . $token;
+    $link = rtrim(getenv('APP_URL') ?: 'http://localhost:5173/outside-the-pitch', '/') . '/reset?token=' . $token;
     $sent = mail(
         $email,
         'Reset your Outside the Pitch password',
