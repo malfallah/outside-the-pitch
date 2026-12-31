@@ -20,18 +20,22 @@
 
 The stadium has no model file behind it. Every tier, seat, fan and floodlight is generated in code when the page opens.
 
-## Sit down before you buy
+## Pick your exact seat
 
-Pick a section and a stand, press **Sit down here**, and the camera drops to that seat.
+The roof opens over all 66 blocks. Click one and the camera flies down to it. Fans sit in the taken seats and do the wave now and then, free seats are green, and the ones you choose light up in gold.
 
-![The view of the pitch from the middle section](docs/seat.webp)
+![A block up close, with fans in the taken seats and two chosen seats lit up](docs/block.webp)
+
+Then press **Sit down here** and look out from that seat before you pay.
+
+![The view of the pitch from the chosen seat](docs/seat.webp)
 
 ## What you can do
 
 | | |
 |---|---|
 | **Matches** | Every 2026/27 fixture and result in La Liga, the Champions League and the Copa del Rey, with a countdown and head-to-head record |
-| **Tickets** | Three sections, three stands, a 3D view from each, and up to six seats per match |
+| **Tickets** | Every seat in the ground in 3D, a finder for seats together, the view from each one, and up to six per match |
 | **Predictions** | One guess per match. The exact score is worth 700 points |
 | **Rides** | Offer the free seats in your car, or take one. Only the driver sees your phone number |
 | **Weekly quiz** | Five questions a week, 53 weeks, all built from real results |
@@ -124,7 +128,7 @@ src/
 server/    PHP API, database schema and tests
 ```
 
-**The API decides what matters.** The browser only says what it wants to buy. Prices, stock, seat limits and points are worked out on the server, inside one transaction. Passwords are hashed, every query uses bound parameters, writes need a CSRF token, and repeated wrong passwords are blocked.
+**The API decides what matters.** The browser only says what it wants to buy. Prices, stock, seat limits and points are worked out on the server, inside one transaction, and the database refuses to sell a seat twice. Passwords are hashed, every query uses bound parameters, writes need a CSRF token, and repeated wrong passwords are blocked.
 
 **It respects the visitor.** The site works with a keyboard, skips the camera flight when reduced motion is on, and still sells tickets if 3D is not available. The 3D code loads only on the pages that use it and stops drawing when it is off screen.
 
@@ -139,7 +143,7 @@ server/    PHP API, database schema and tests
 
 League results refresh from openfootball when you open the site. To rebuild the stored files, run `npm run data`.
 
-Ticket and shop prices, the fans in the demo and their rides are made up.
+Ticket and shop prices, the fans in the demo, their seats and their rides are made up.
 
 ## Tests
 
