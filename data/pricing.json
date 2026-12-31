@@ -5,7 +5,6 @@
     "copa": { "front": 700, "middle": 520, "back": 275 }
   },
   "maxTicketsPerMatch": 6,
-  "tierCapacity": 400,
   "points": {
     "redeemBlock": 200,
     "redeemValue": 50,

@@ -12,7 +12,7 @@ export default function Tickets() {
   return (
     <>
       <PageHead title="Tickets">
-        <p>Pick a match, then look out from your seat before you buy it.</p>
+        <p>Pick a match, choose your exact seat in 3D, and look out from it before you buy.</p>
       </PageHead>
       <div className="wrap section">
         {home.length === 0 && <p className="empty">No home matches on sale. New fixtures come out in summer.</p>}

@@ -38,11 +38,11 @@ CREATE TABLE IF NOT EXISTS products (
   stock INT UNSIGNED NOT NULL
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
-CREATE TABLE IF NOT EXISTS ticket_sales (
+-- The primary key is what stops two fans from buying the same seat
+CREATE TABLE IF NOT EXISTS sold_seats (
   match_id VARCHAR(20) NOT NULL,
-  tier ENUM('front', 'middle', 'back') NOT NULL,
-  sold INT UNSIGNED NOT NULL DEFAULT 0,
-  PRIMARY KEY (match_id, tier)
+  seat VARCHAR(12) NOT NULL,
+  PRIMARY KEY (match_id, seat)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 CREATE TABLE IF NOT EXISTS orders (

@@ -801,11 +801,116 @@
   background: var(--night);
 }
 
-.seat-toggle {
+.seat-stage {
   position: absolute;
-  bottom: 1.5rem;
-  left: 50%;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.seat-stage[data-mode='block'],
+.seat-stage[data-mode='seat'] {
+  touch-action: none;
+}
+
+.seat-stage[data-over='true'] {
+  cursor: pointer;
+}
+
+.seat-stage:active {
+  cursor: grabbing;
+}
+
+.seat-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  pointer-events: none;
+}
+
+.seat-tip span {
+  position: absolute;
+  bottom: 1.1rem;
   translate: -50%;
+  padding: 0.4rem 0.8rem;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font-size: var(--text-s);
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.4);
+}
+
+.seat-controls {
+  position: absolute;
+  inset-inline: 1rem;
+  bottom: 1.4rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.seat-controls .btn {
+  pointer-events: auto;
+}
+
+.seat-controls p {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-radius: 99px;
+  background: rgb(13 7 34 / 0.8);
+  color: #fff;
+  font-size: var(--text-s);
+}
+
+.btn-night {
+  background: rgb(13 7 34 / 0.88);
+  color: #fff;
+}
+
+.btn-night:hover {
+  background: var(--violet);
+}
+
+.seat-key {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.45rem 0.9rem;
+  border-radius: 99px;
+  background: rgb(13 7 34 / 0.8);
+  color: #fff;
+  font-size: var(--text-s);
+  list-style: none;
+  pointer-events: none;
+}
+
+.seat-key li::before {
+  content: '';
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.45em;
+  border-radius: 3px;
+  background: #2fe3a4;
+}
+
+.seat-key [data-kind='taken']::before {
+  border-radius: 50%;
+  background: #b9a6f0;
+}
+
+.seat-key [data-kind='mine']::before {
+  background: var(--gold);
 }
 
 .seat-fallback {
@@ -816,11 +921,6 @@
   padding: 2rem;
   color: #fff;
   text-align: center;
-}
-
-.seat-panel .choice span {
-  gap: 0.4rem;
-  padding-inline: 0.7rem;
 }
 
 .seat-panel {
@@ -835,8 +935,106 @@
 }
 
 .seat-panel h1 + p {
-  margin-top: -0.9rem;
+  margin: 0.5rem 0 0;
   color: var(--ink-soft);
+}
+
+.seat-panel h2 {
+  margin-bottom: 0.4rem;
+  font-size: 1.7rem;
+}
+
+.seat-panel section p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.tier-list,
+.my-seats {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tier-list button {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  width: 100%;
+  padding: 0.65rem 0.85rem 0.8rem;
+  overflow: hidden;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tier-list li + li {
+  margin-top: 0.5rem;
+}
+
+.tier-list button:hover,
+.tier-list button[aria-pressed='true'] {
+  border-color: var(--violet);
+}
+
+.tier-list button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px var(--violet);
+}
+
+.tier-list b { grid-area: 1 / 1; }
+.tier-list strong { grid-area: 1 / 2; text-align: right; }
+
+.tier-list span {
+  color: var(--ink-soft);
+  font-size: var(--text-s);
+}
+
+.tier-list span:nth-of-type(1) { grid-area: 2 / 1; }
+.tier-list span:nth-of-type(2) { grid-area: 2 / 2; }
+
+.tier-list i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: #1fae7c;
+}
+
+.my-seats {
+  margin-bottom: 0.9rem;
+}
+
+.my-seats li {
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+  padding-block: 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.my-seats div {
+  flex: 1;
+}
+
+.my-seats span {
+  display: block;
+  color: var(--ink-soft);
+  font-size: var(--text-s);
+}
+
+.seat-finder .seat-buy {
+  margin-top: 0.7rem;
+}
+
+.seat-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  align-items: center;
+  margin-top: 0.8rem;
 }
 
 .seat-buy {
@@ -856,7 +1054,7 @@
 
   .seat-view {
     z-index: 5;
-    height: 46svh;
+    height: 56svh;
   }
 
   .seat-panel {

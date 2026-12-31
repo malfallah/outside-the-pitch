@@ -31,7 +31,7 @@ final class ApiTest extends TestCase
 
     protected function setUp(): void
     {
-        foreach (['users', 'products', 'ticket_sales', 'login_attempts'] as $table) {
+        foreach (['users', 'products', 'sold_seats', 'login_attempts'] as $table) {
             self::$db->run("DELETE FROM {$table}");
         }
         self::$db->run("INSERT INTO products VALUES ('scarf', 0, 'Supporters scarf', '', 18, NULL, 3)");
@@ -111,19 +111,30 @@ final class ApiTest extends TestCase
     public function testCheckoutPricesOnTheServerAndRollsBack(): void
     {
         $this->join();
-        $ticket = ['kind' => 'ticket', 'matchId' => 'liga-18', 'tier' => 'middle', 'qty' => 2, 'price' => 1];
+        $ticket = ['kind' => 'ticket', 'matchId' => 'liga-18', 'seat' => '207-5-12', 'qty' => 1, 'price' => 1];
+        $next = ['seat' => '207-5-13'] + $ticket;
         $scarf = ['kind' => 'product', 'id' => 'scarf', 'qty' => 1];
-        $order = $this->call('POST', '/orders', ['items' => [$ticket, $scarf], 'usePoints' => false, 'address' => '']);
+        $order = $this->call('POST', '/orders', ['items' => [$ticket, $next, $scarf], 'usePoints' => false, 'address' => '']);
         self::assertSame(978, $order['total']);
-        self::assertCount(2, $order['lines']);
+        self::assertCount(3, $order['lines']);
+        self::assertSame(['207-5-12', '207-5-13'], $this->call('GET', '/matches/liga-18/seats'));
         self::assertSame(200, $this->call('GET', '/me')['points']);
 
-        $this->assertFails('Only 2 left', fn () => $this->call('POST', '/orders', ['items' => [$ticket, ['qty' => 9] + $scarf]]));
-        self::assertSame(2, (int) self::$db->row("SELECT sold FROM ticket_sales WHERE match_id = 'liga-18'")['sold']);
-        $this->assertFails('up to 6', fn () => $this->call('POST', '/orders', ['items' => [['qty' => 7] + $ticket]]));
-        $this->assertFails('home matches', fn () => $this->call('POST', '/orders', ['items' => [['matchId' => 'liga-20'] + $ticket]]));
+        $free = ['seat' => '207-6-1'] + $ticket;
+        $this->assertFails('Only 2 left', fn () => $this->call('POST', '/orders', ['items' => [$free, ['qty' => 9] + $scarf]]));
+        self::assertCount(2, $this->call('GET', '/matches/liga-18/seats'));
+        $this->assertFails('just been taken', fn () => $this->call('POST', '/orders', ['items' => [$ticket]]));
+        $this->assertFails('just been taken', fn () => $this->call('POST', '/orders', ['items' => [$free, $free]]));
+        $seven = array_map(static fn (int $n): array => ['seat' => "207-6-{$n}"] + $ticket, range(1, 7));
+        $this->assertFails('up to 6', fn () => $this->call('POST', '/orders', ['items' => $seven]));
+        foreach (['207-15-1', '207-5-25', '223-1-1', '407-1-1', '207-5-0'] as $fake) {
+            $this->assertFails('does not exist', fn () => $this->call('POST', '/orders', ['items' => [['seat' => $fake] + $ticket]]));
+        }
+        $this->assertFails('one seat', fn () => $this->call('POST', '/orders', ['items' => [['qty' => 2] + $free]]));
+        $this->assertFails('home matches', fn () => $this->call('POST', '/orders', ['items' => [['matchId' => 'liga-20'] + $free]]));
 
-        $cheaper = $this->call('POST', '/orders', ['items' => [$ticket], 'usePoints' => true, 'address' => '']);
+        $pair = [$free, ['seat' => '207-6-2'] + $ticket];
+        $cheaper = $this->call('POST', '/orders', ['items' => $pair, 'usePoints' => true, 'address' => '']);
         self::assertSame([50, 910], [$cheaper['discount'], $cheaper['total']]);
     }
 

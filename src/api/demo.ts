@@ -1,8 +1,9 @@
 import challenges from '@data/challenges.json'
 import productsJson from '@data/products.json'
-import { clubs, type Match, pricing, type Score, season, tierName } from '@/lib/data'
+import { clubs, type Match, pricing, type Score, season } from '@/lib/data'
 import { isHome, kickoff, opponent } from '@/lib/matches'
 import { isoWeek, predictionReward, priceOrder, ticketPrice } from '@/lib/rules'
+import { parseSeat, sampleCrowd, seatLabel } from '@/lib/seating'
 import { type Api, ApiError, type Feedback, type Order, type OrderLine, type Product, type User } from './types'
 
 /**
@@ -23,7 +24,8 @@ interface Db {
   accounts: Account[]
   products: Product[]
   orders: Order[]
-  ticketsSold: Record<string, number>
+  /** Seats bought in this browser, by match */
+  seatsSold?: Record<string, string[]>
   predictions: { userId: number; matchId: string; guess: Score; awarded: number | null }[]
   rides: { id: number; matchId: string; driverId: number; from: string; seats: number }[]
   passengers: { rideId: number; userId: number; phone: string }[]
@@ -69,7 +71,7 @@ function seed(): Db {
     accounts: [fan(2, 'Lina', 'Haddad', 900), fan(3, 'Marco', 'Ruiz', 400), fan(4, 'Sofia', 'Novak', 1300)],
     products: structuredClone(productsJson),
     orders: [],
-    ticketsSold: {},
+    seatsSold: {},
     predictions: [],
     rides: home.slice(0, 4).flatMap((m, i) => [
       { id: 10 + i * 2, matchId: m.id, driverId: 2, from: 'Alcalá de Henares', seats: 3 },
@@ -245,14 +247,17 @@ export function createDemoApi({ storage, matches = () => season.matches, now = (
             if (ticketsInOrder[match.id] > pricing.maxTicketsPerMatch) {
               throw new ApiError(`You can buy up to ${pricing.maxTicketsPerMatch} tickets per match.`)
             }
-            const key = `${match.id}:${item.tier}`
-            const sold = (db.ticketsSold[key] ?? 0) + item.qty
-            if (sold > pricing.tierCapacity) throw new ApiError('That section is sold out.')
-            db.ticketsSold[key] = sold
+            const seat = parseSeat(item.seat)
+            if (!seat || item.qty !== 1) throw new ApiError('That seat does not exist.')
+            const sold = ((db.seatsSold ??= {})[match.id] ??= [])
+            if (sold.includes(item.seat) || sampleCrowd(match.id).has(item.seat)) {
+              throw new ApiError(`${seatLabel(seat)} has just been taken. Pick another seat.`)
+            }
+            sold.push(item.seat)
             lines.push({
-              label: `Ticket v ${clubs[opponent(match)].name}, ${tierName[item.tier].toLowerCase()} section`,
-              qty: item.qty,
-              price: ticketPrice(match.competition, item.tier),
+              label: `Ticket v ${clubs[opponent(match)].name}, ${seatLabel(seat).toLowerCase()}`,
+              qty: 1,
+              price: ticketPrice(match.competition, seat.tier),
             })
           }
         }
@@ -271,6 +276,10 @@ export function createDemoApi({ storage, matches = () => season.matches, now = (
       const db = load()
       const user = current(db)
       return db.orders.filter((o) => o.userId === user.id)
+    },
+
+    async takenSeats(matchId) {
+      return [...sampleCrowd(matchId), ...(load().seatsSold?.[matchId] ?? [])]
     },
 
     async predictions() {

@@ -4,10 +4,11 @@ import { api, type CartItem, type Order } from '@/api'
 import { Field, Stepper } from '@/components/Form'
 import { PageHead } from '@/components/PageHead'
 import { itemKey, useBag } from '@/lib/bag'
-import { clubs, pricing, season, tierName } from '@/lib/data'
+import { clubs, pricing, season } from '@/lib/data'
 import { count, money, shortDate } from '@/lib/format'
 import { useAction, useLoad } from '@/lib/hooks'
 import { discountFor, priceOrder, redeemable, ticketPrice } from '@/lib/rules'
+import { parseSeat, seatLabel } from '@/lib/seating'
 import { useSession } from '@/lib/session'
 
 export default function Checkout() {
@@ -35,12 +36,13 @@ export default function Checkout() {
   const describe = (item: CartItem) => {
     if (item.kind === 'ticket') {
       const match = season.matches.find((m) => m.id === item.matchId)
-      if (!match) return null
+      const seat = parseSeat(item.seat)
+      if (!match || !seat) return null
       return {
         name: `Real Madrid v ${clubs[match.away].name}`,
-        detail: `${shortDate(match.date)}, ${tierName[item.tier].toLowerCase()} section`,
-        price: ticketPrice(match.competition, item.tier),
-        max: pricing.maxTicketsPerMatch,
+        detail: `${shortDate(match.date)}, ${seatLabel(seat).toLowerCase()}`,
+        price: ticketPrice(match.competition, seat.tier),
+        max: 1,
       }
     }
     const product = products?.find((p) => p.id === item.id)
@@ -82,7 +84,11 @@ export default function Checkout() {
             {lines.map(({ item, name, detail, price, max }) => (
               <li key={itemKey(item)}>
                 <div><b>{name}</b><span>{detail}</span></div>
-                <Stepper label={name} value={item.qty} max={max} onChange={(qty) => bag.setQty(item, qty)} />
+                {item.kind === 'ticket' ? (
+                  <button type="button" className="btn btn-small btn-line" aria-label={`Remove ${detail}`} onClick={() => bag.setQty(item, 0)}>Remove</button>
+                ) : (
+                  <Stepper label={name} value={item.qty} max={max} onChange={(qty) => bag.setQty(item, qty)} />
+                )}
                 <b className="bag-price">{money(price * item.qty)}</b>
               </li>
             ))}

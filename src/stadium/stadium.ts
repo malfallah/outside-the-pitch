@@ -1,11 +1,14 @@
 import * as THREE from 'three'
 import type { Tier } from '@/lib/data'
 import { bowl, evenAngles, PITCH, tiers } from './geometry'
+import { createSeating, type Seating } from './seating'
 
 export interface Stadium {
   camera: THREE.PerspectiveCamera
   look(position: THREE.Vector3Like, target: THREE.Vector3Like): void
-  highlight(tier: Tier | null): void
+  /** Real seats, one by one. Only when created with `tickets`. */
+  seating: Seating | null
+  openRoof(open: boolean): void
   resize(): void
   render(seconds: number): void
   dispose(): void
@@ -71,6 +74,35 @@ function pitchTexture(): THREE.CanvasTexture {
   texture.colorSpace = THREE.SRGBColorSpace
   texture.anisotropy = 8
   return texture
+}
+
+/** Steps the seats stand on, all the way around. */
+function terrace(tier: Tier, segments = 220) {
+  const { rows, start, base, run, rise } = tiers[tier]
+  const profile: [number, number][] = [[start - 0.6, base]]
+  for (let row = 0; row < rows; row++) {
+    const y = base + row * rise
+    profile.push([start + row * run - 0.05, y], [start + (row + 1) * run - 0.05, y])
+  }
+  const position: number[] = []
+  const index: number[] = []
+  for (let i = 0; i <= segments; i++) {
+    for (const [offset, y] of profile) {
+      const [x, z] = bowl((i / segments) * Math.PI * 2, offset)
+      position.push(x, y, z)
+    }
+  }
+  const n = profile.length
+  for (let i = 0; i < segments; i++) {
+    for (let k = 0; k < n - 1; k++) {
+      const a = i * n + k
+      index.push(a, a + 1, a + n, a + 1, a + n + 1, a + n)
+    }
+  }
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3))
+  geometry.setIndex(index)
+  return geometry
 }
 
 /** Closed strip that follows the bowl between two (offset, height) edges. */
@@ -276,7 +308,7 @@ const crowdPalette = [
 ].map((c) => new THREE.Color(c))
 
 function crowd(spacing: number) {
-  const seats: { tier: Tier; x: number; y: number; z: number; angle: number; color: THREE.Color }[] = []
+  const seats: { x: number; y: number; z: number; angle: number; color: THREE.Color }[] = []
   for (const [tier, shape] of Object.entries(tiers) as [Tier, (typeof tiers)[Tier]][]) {
     for (let row = 0; row < shape.rows; row++) {
       const offset = shape.start + row * shape.run + 0.35
@@ -291,7 +323,7 @@ function crowd(spacing: number) {
         const color = end
           ? crowdPalette[Math.floor((z + 100) / 5) % 2 ? 0 : 14]
           : crowdPalette[Math.floor(Math.random() * crowdPalette.length)]
-        seats.push({ tier, x, y: shape.base + row * shape.rise + 0.5, z, angle: Math.atan2(-x, -z), color })
+        seats.push({ x, y: shape.base + row * shape.rise + 0.5, z, angle: Math.atan2(-x, -z), color })
       })
     }
   }
@@ -309,20 +341,10 @@ function crowd(spacing: number) {
     mesh.setColorAt(i, s.color)
   })
   mesh.frustumCulled = false
-  const shade = new THREE.Color()
-  const highlight = (tier: Tier | null) => {
-    seats.forEach((s, i) => {
-      shade.copy(s.color)
-      if (tier && s.tier !== tier) shade.multiplyScalar(0.13)
-      else if (tier) shade.lerp(new THREE.Color('#ffc53d'), 0.55)
-      mesh.setColorAt(i, shade)
-    })
-    mesh.instanceColor!.needsUpdate = true
-  }
-  return { mesh, highlight }
+  return mesh
 }
 
-export function createStadium(canvas: HTMLCanvasElement): Stadium {
+export function createStadium(canvas: HTMLCanvasElement, { tickets = false } = {}): Stadium {
   const compact = window.matchMedia('(max-width: 700px)').matches
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, compact ? 1.5 : 1.75))
@@ -382,24 +404,33 @@ export function createStadium(canvas: HTMLCanvasElement): Stadium {
   const concrete = new THREE.MeshLambertMaterial({ color: 0x2b1f4d, side: THREE.DoubleSide })
   const band = new THREE.MeshBasicMaterial({ color: 0x7c4dff, side: THREE.DoubleSide })
   const boards = new THREE.MeshBasicMaterial({ color: 0x4b2a9b, side: THREE.DoubleSide })
-  for (const t of Object.values(tiers)) {
+  const steps = new THREE.MeshLambertMaterial({ color: 0x3a2b63, side: THREE.DoubleSide, flatShading: true })
+  for (const [tier, t] of Object.entries(tiers) as [Tier, (typeof tiers)[Tier]][]) {
     const depth = t.rows * t.run
-    scene.add(new THREE.Mesh(ring([t.start - 0.6, t.base - 0.2], [t.start + depth, t.base + t.rows * t.rise]), concrete))
+    scene.add(
+      tickets
+        ? new THREE.Mesh(terrace(tier), steps)
+        : new THREE.Mesh(ring([t.start - 0.6, t.base - 0.2], [t.start + depth, t.base + t.rows * t.rise]), concrete),
+    )
     scene.add(new THREE.Mesh(ring([t.start - 0.6, t.base - 1.6], [t.start - 0.6, t.base + 0.5]), concrete))
     if (t.base > 5) scene.add(new THREE.Mesh(ring([t.start - 0.65, t.base - 1.3], [t.start - 0.65, t.base - 0.5]), band))
   }
   scene.add(new THREE.Mesh(ring([6.2, 0], [6.2, 0.95]), boards))
   scene.add(new THREE.Mesh(ring([-2, -0.04], [9, -0.04]), concrete))
   scene.add(new THREE.Mesh(ring([52, 0], [52, 43]), new THREE.MeshBasicMaterial({ color: 0x0a0519, side: THREE.DoubleSide })))
-  scene.add(new THREE.Mesh(ring([24, 41], [59, 46.5]), new THREE.MeshLambertMaterial({ color: 0x1d1440, side: THREE.DoubleSide })))
-  scene.add(new THREE.Mesh(ring([23.6, 40], [23.6, 41.4]), new THREE.MeshBasicMaterial({ color: 0xf4efff, side: THREE.DoubleSide })))
+  // The roof can open, so seats are visible from above
+  const roof = new THREE.Group()
+  scene.add(roof)
+  roof.add(new THREE.Mesh(ring([24, 41], [59, 46.5]), new THREE.MeshLambertMaterial({ color: 0x1d1440, side: THREE.DoubleSide })))
+  roof.add(new THREE.Mesh(ring([23.6, 40], [23.6, 41.4]), new THREE.MeshBasicMaterial({ color: 0xf4efff, side: THREE.DoubleSide })))
 
-  scene.add(roofRibs(), groundGlow())
+  roof.add(roofRibs())
+  scene.add(groundGlow())
   const skin = facade()
   scene.add(skin)
 
-  const people = crowd(compact ? 1.5 : 1.05)
-  scene.add(people.mesh)
+  const seating = tickets ? createSeating(scene, camera) : null
+  if (!seating) scene.add(crowd(compact ? 1.5 : 1.05))
 
   const white = new THREE.Color('#fff8ea')
   const flood = lights(
@@ -430,7 +461,8 @@ export function createStadium(canvas: HTMLCanvasElement): Stadium {
     }),
   )
   const points = [flood, phones, city]
-  scene.add(...points)
+  roof.add(flood)
+  scene.add(phones, city)
 
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = canvas
@@ -446,7 +478,14 @@ export function createStadium(canvas: HTMLCanvasElement): Stadium {
   return {
     camera,
     resize,
-    highlight: people.highlight,
+    seating,
+    openRoof(open) {
+      if (roof.visible === !open) return
+      roof.visible = !open
+      // From far away a closer near plane makes the pitch lines flicker
+      camera.near = open ? 2 : 0.1
+      camera.updateProjectionMatrix()
+    },
     look(position, target) {
       camera.position.copy(position)
       camera.lookAt(target.x, target.y, target.z)
@@ -458,7 +497,8 @@ export function createStadium(canvas: HTMLCanvasElement): Stadium {
     },
     dispose() {
       scene.traverse((o) => {
-        if (!(o instanceof THREE.Mesh || o instanceof THREE.Points || o instanceof THREE.LineSegments)) return
+        if (o instanceof THREE.InstancedMesh) o.dispose()
+        if (!(o instanceof THREE.Mesh || o instanceof THREE.Points || o instanceof THREE.LineSegments || o instanceof THREE.Sprite)) return
         o.geometry.dispose()
         for (const m of [o.material].flat()) {
           if ('map' in m) (m.map as THREE.Texture | null)?.dispose()

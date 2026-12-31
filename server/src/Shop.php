@@ -12,6 +12,7 @@ final class Shop
         private readonly Database $db,
         private readonly ClubData $data,
         private readonly Rules $rules,
+        private readonly Seating $seating,
     ) {
     }
 
@@ -50,11 +51,14 @@ final class Shop
                 $qty = $item->integer('qty', 'Quantity', 1, 99);
                 if ($item->text('kind', 'Item type', 10) === 'ticket') {
                     $matchId = $item->text('matchId', 'Match', 20);
-                    $tickets[$matchId] = ($tickets[$matchId] ?? 0) + $qty;
+                    if ($qty !== 1) {
+                        throw new ApiException('Every ticket is for one seat.');
+                    }
+                    $tickets[$matchId] = ($tickets[$matchId] ?? 0) + 1;
                     if ($tickets[$matchId] > $this->rules->pricing['maxTicketsPerMatch']) {
                         throw new ApiException("You can buy up to {$this->rules->pricing['maxTicketsPerMatch']} tickets per match.");
                     }
-                    $lines[] = $this->reserveTickets($matchId, $item->text('tier', 'Section', 10), $qty, $now);
+                    $lines[] = $this->reserveSeat($matchId, $item->text('seat', 'Seat', 12), $now);
                 } else {
                     $lines[] = $this->reserveProduct($item, $qty);
                 }
@@ -106,27 +110,33 @@ final class Shop
     }
 
     /** @return array{label: string, qty: int, price: int} */
-    private function reserveTickets(string $matchId, string $tier, int $qty, DateTimeImmutable $now): array
+    private function reserveSeat(string $matchId, string $seatId, DateTimeImmutable $now): array
     {
         $match = $this->data->openMatch($matchId, $now);
         if ($match['home'] !== ClubData::CLUB) {
             throw new ApiException('Tickets are only sold for home matches.');
         }
-        $price = $this->rules->ticketPrice($match['competition'], $tier);
-        $this->db->run('INSERT IGNORE INTO ticket_sales (match_id, tier) VALUES (?, ?)', [$matchId, $tier]);
-        $updated = $this->db->run(
-            'UPDATE ticket_sales SET sold = sold + ? WHERE match_id = ? AND tier = ? AND sold + ? <= ?',
-            [$qty, $matchId, $tier, $qty, $this->rules->pricing['tierCapacity']],
-        );
-        if ($updated->rowCount() === 0) {
-            throw new ApiException('That section is sold out.');
+        $seat = $this->seating->parse($seatId) ?? throw new ApiException('That seat does not exist.');
+        $label = "block {$seat['block']}, row {$seat['row']}, seat {$seat['number']}";
+        try {
+            $this->db->run('INSERT INTO sold_seats (match_id, seat) VALUES (?, ?)', [$matchId, $seatId]);
+        } catch (\PDOException $e) {
+            throw Accounts::isDuplicate($e)
+                ? new ApiException(ucfirst($label) . ' has just been taken. Pick another seat.', 409)
+                : $e;
         }
 
         return [
-            'label' => "Ticket v {$this->data->clubName($match['away'])}, {$tier} section",
-            'qty' => $qty,
-            'price' => $price,
+            'label' => "Ticket v {$this->data->clubName($match['away'])}, {$label}",
+            'qty' => 1,
+            'price' => $this->rules->ticketPrice($match['competition'], $seat['tier']),
         ];
+    }
+
+    /** @return list<string> */
+    public function takenSeats(string $matchId): array
+    {
+        return array_column($this->db->rows('SELECT seat FROM sold_seats WHERE match_id = ?', [$matchId]), 'seat');
     }
 
     /** @return list<array<string, mixed>> */

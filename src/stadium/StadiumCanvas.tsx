@@ -7,12 +7,14 @@ interface Props {
   onReady?: (stadium: Stadium) => void
   onFail?: () => void
   label: string
+  /** Build every seat, for picking tickets */
+  tickets?: boolean
 }
 
 export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** Mounts the 3D stadium. Three.js loads on demand and only renders while on screen. */
-export function StadiumCanvas({ onFrame, onReady, onFail, label }: Props) {
+export function StadiumCanvas({ onFrame, onReady, onFail, label, tickets = false }: Props) {
   const ref = useRef<HTMLCanvasElement>(null)
   const callbacks = useRef({ onFrame, onReady, onFail })
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
@@ -47,7 +49,7 @@ export function StadiumCanvas({ onFrame, onReady, onFail, label }: Props) {
     import('./stadium')
       .then(({ createStadium }) => {
         if (cancelled) return
-        stadium = createStadium(canvas)
+        stadium = createStadium(canvas, { tickets })
         stadium.resize()
         callbacks.current.onReady?.(stadium)
         visibility.observe(canvas)
@@ -68,7 +70,7 @@ export function StadiumCanvas({ onFrame, onReady, onFail, label }: Props) {
       size.disconnect()
       stadium?.dispose()
     }
-  }, [])
+  }, [tickets])
 
   return <canvas ref={ref} className="stadium-canvas" data-state={state} role="img" aria-label={label} />
 }

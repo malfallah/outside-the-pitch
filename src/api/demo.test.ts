@@ -1,10 +1,18 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { Match } from '@/lib/data'
+import { sampleCrowd, seatsInBlock } from '@/lib/seating'
 import { createDemoApi, DEMO_ADMIN } from './demo'
-import type { Api } from './types'
+import type { Api, CartItem } from './types'
 
 const NOW = new Date('2026-12-30T12:00:00Z')
 const fan = { firstName: 'Test', lastName: 'Fan', email: 'Fan@Example.com', password: 'longenough' }
+
+/** Free middle-tier seats for m1 */
+const seats = (count: number) =>
+  seatsInBlock(207)
+    .filter((id) => !sampleCrowd('m1').has(id))
+    .slice(0, count)
+    .map((seat) => ({ kind: 'ticket', matchId: 'm1', seat, qty: 1 }) as const)
 
 let matches: Match[]
 let api: Api
@@ -47,7 +55,7 @@ describe('accounts', () => {
 describe('checkout', () => {
   it('takes stock and gives the spending bonus', async () => {
     const order = await api.checkout({
-      items: [{ kind: 'ticket', matchId: 'm1', tier: 'middle', qty: 2 }, { kind: 'product', id: 'scarf', qty: 1 }],
+      items: [...seats(2), { kind: 'product', id: 'scarf', qty: 1 }],
       usePoints: false, address: '',
     })
     expect(order.total).toBe(978)
@@ -65,11 +73,21 @@ describe('checkout', () => {
     expect((await api.products()).find((p) => p.id === 'scarf')!.stock).toBe(120)
   })
 
-  it('refuses away matches and more than six tickets', async () => {
-    const buy = (matchId: string, qty: number) =>
-      api.checkout({ items: [{ kind: 'ticket', matchId, tier: 'back', qty }], usePoints: false, address: '' })
-    await expect(buy('m2', 1)).rejects.toThrow('home matches')
-    await expect(buy('m1', 7)).rejects.toThrow('up to 6')
+  it('refuses away matches, more than six tickets and seats that do not exist', async () => {
+    const buy = (items: CartItem[]) => api.checkout({ items, usePoints: false, address: '' })
+    await expect(buy([{ ...seats(1)[0], matchId: 'm2' }])).rejects.toThrow('home matches')
+    await expect(buy(seats(7))).rejects.toThrow('up to 6')
+    await expect(buy([{ kind: 'ticket', matchId: 'm1', seat: '207-99-1', qty: 1 }])).rejects.toThrow('does not exist')
+  })
+
+  it('sells every seat once', async () => {
+    const buy = (items: CartItem[]) => api.checkout({ items, usePoints: false, address: '' })
+    const [mine] = seats(1)
+    await buy([mine])
+    expect(await api.takenSeats('m1')).toContain(mine.seat)
+    await expect(buy([mine])).rejects.toThrow('just been taken')
+    const [crowd] = sampleCrowd('m1')
+    await expect(buy([{ ...mine, seat: crowd }])).rejects.toThrow('just been taken')
   })
 })
 

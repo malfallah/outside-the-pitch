@@ -27,7 +27,7 @@ final class App
     ) {
         $rules = new Rules($data->load('pricing'));
         $this->accounts = new Accounts($db, $sendReset);
-        $this->shop = new Shop($db, $data, $rules);
+        $this->shop = new Shop($db, $data, $rules, new Seating($data->load('seating')));
         $this->matchday = new Matchday($db, $data, $rules);
         $this->office = new Office($db);
         $this->session['csrf'] ??= bin2hex(random_bytes(32));
@@ -75,6 +75,7 @@ final class App
             'GET /orders' => fn () => $this->shop->ordersOf($this->userId()),
             'POST /orders' => fn () => $this->shop->checkout($this->userId(), $in, $now),
 
+            'GET /matches/:id/seats' => fn (string $id) => $this->shop->takenSeats($id),
             'GET /predictions' => fn () => $this->matchday->predictions($this->userId()),
             'POST /predictions' => fn () => $this->matchday->predict($this->userId(), $in, $now),
             'GET /matches/:id/rides' => fn (string $id) => $this->matchday->rides($id, $this->user()['id'] ?? null),

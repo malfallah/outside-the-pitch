@@ -1,4 +1,4 @@
-import type { Score, Tier } from '@/lib/data'
+import type { Score } from '@/lib/data'
 
 export interface User {
   id: number
@@ -25,7 +25,7 @@ export interface Product {
 
 export type CartItem =
   | { kind: 'product'; id: string; qty: number; option?: string }
-  | { kind: 'ticket'; matchId: string; tier: Tier; qty: number }
+  | { kind: 'ticket'; matchId: string; seat: string; qty: 1 }
 
 export interface OrderLine {
   label: string
@@ -99,6 +99,9 @@ export interface Api {
   products(): Promise<Product[]>
   checkout(request: CheckoutRequest): Promise<Order>
   orders(): Promise<Order[]>
+
+  /** Ids of the seats that can no longer be bought for a match. */
+  takenSeats(matchId: string): Promise<string[]>
 
   predictions(): Promise<Prediction[]>
   predict(matchId: string, guess: Score): Promise<void>

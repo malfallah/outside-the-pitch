@@ -37,6 +37,8 @@ export function createHttpApi(baseUrl: string): Api {
     checkout: (request) => post('/orders', request),
     orders: () => get('/orders'),
 
+    takenSeats: (matchId) => get(`/matches/${matchId}/seats`),
+
     predictions: () => get('/predictions'),
     predict: (matchId, guess) => post('/predictions', { matchId, guess }),
 
