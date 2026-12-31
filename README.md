@@ -139,6 +139,7 @@ server/    PHP API, database schema and tests
 | League results, 2012/13 to 2025/26 | [openfootball/football.json](https://github.com/openfootball/football.json), public domain |
 | 2026/27 fixtures and results | openfootball, with later results and cup ties added from match reports up to 30 December 2026 |
 | News | Written for this site, each linked to its source |
+| Club crests | [luukhopman/football-logos](https://github.com/luukhopman/football-logos) |
 | Squad and honours | Public club and competition records |
 
 League results refresh from openfootball when you open the site. To rebuild the stored files, run `npm run data`.
@@ -161,7 +162,7 @@ Every push to `main` publishes the site to GitHub Pages. In a fork, first set **
 
 ## Disclaimer
 
-This is a student project made by fans. It has no connection to Real Madrid C.F., La Liga or UEFA. The shop is a demo: it never asks for a card and nothing is sold.
+This is a student project made by fans. It has no connection to Real Madrid C.F., La Liga or UEFA. Club crests are trademarks of their clubs, are shown only to identify the teams, and are not covered by the license below. The shop is a demo: it never asks for a card and nothing is sold.
 
 ## License
 

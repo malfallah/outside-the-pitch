@@ -21,7 +21,7 @@ export function Footer() {
             reports, checked on {longDate(season.asOf)}. League results refresh when you visit.
           </p>
           <p>
-            Built by fans as a student project. Not connected to Real Madrid C.F.
+            Built by fans as a student project. Not connected to Real Madrid C.F. Crests belong to their clubs.
             {isDemo && ' Accounts, orders and points in this demo stay in your browser, and no payment is taken.'}
           </p>
         </div>

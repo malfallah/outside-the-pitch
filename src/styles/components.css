@@ -595,6 +595,12 @@ td:first-child {
   text-align: left;
 }
 
+img.badge {
+  flex: none;
+  max-width: none;
+  object-fit: contain;
+}
+
 tbody th .badge {
   display: inline-block;
   margin-right: 0.6rem;
