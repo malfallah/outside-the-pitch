@@ -17,8 +17,9 @@ export function Footer() {
         </nav>
         <div className="footer-notes">
           <p>
-            Results from <a href="https://github.com/openfootball/football.json">openfootball</a> and match
-            reports, checked on {longDate(season.asOf)}. League results refresh when you visit.
+            Football data provided by the <a href="https://www.football-data.org">Football-Data.org</a> API, last
+            updated on {longDate(season.asOf)}. Older seasons from{' '}
+            <a href="https://github.com/openfootball/football.json">openfootball</a>.
           </p>
           <p>
             Built by fans as a student project. Not connected to Real Madrid C.F. Crests belong to their clubs.

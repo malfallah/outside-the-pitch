@@ -1,16 +1,13 @@
 /**
- * Builds data/season.json, data/history.json and data/challenges.json.
- *
- * League data comes from the public-domain openfootball project. The feed lags
- * behind the real season, so scripts/season-overrides.json fills in results and
- * confirmed kick-off times that have not reached it yet.
+ * Builds data/history.json and data/challenges.json from the public-domain
+ * openfootball project. Only finished seasons, so this is needed once a year.
+ * The current season comes from scripts/update-season.mjs.
  *
  *   npm run data
  */
 import { readFile, writeFile } from 'node:fs/promises'
 
 const FEED = 'https://raw.githubusercontent.com/openfootball/football.json/master'
-const CURRENT = '2026-27'
 const ARCHIVE = Array.from({ length: 14 }, (_, i) => `${2012 + i}-${String(13 + i)}`)
 const ME = 'RMA'
 
@@ -19,7 +16,6 @@ const save = (path, value) =>
   writeFile(new URL(`../${path}`, import.meta.url), JSON.stringify(value) + '\n')
 
 const clubs = await readJson('data/clubs.json')
-const overrides = await readJson('scripts/season-overrides.json')
 
 const codeByName = new Map(
   Object.entries(clubs).flatMap(([code, club]) =>
@@ -135,32 +131,6 @@ for (const season of ARCHIVE) {
 }
 await save('data/history.json', history)
 
-// ---------------------------------------------------------------- current season
-
-const feed = (await loadSeason(CURRENT)).filter((m) => m.home === ME || m.away === ME)
-const league = feed.map((m) => {
-  const patch = overrides.league[`${m.home}-${m.away}`] ?? {}
-  return {
-    id: `liga-${m.round}`,
-    competition: 'liga',
-    round: `Matchday ${m.round}`,
-    date: patch.date ?? m.date,
-    time: patch.time ?? m.time,
-    home: m.home,
-    away: m.away,
-    score: m.score ?? patch.score ?? null,
-  }
-})
-const matches = [...league, ...overrides.cups].sort((a, b) =>
-  `${a.date}${a.time ?? ''}`.localeCompare(`${b.date}${b.time ?? ''}`),
-)
-await save('data/season.json', {
-  season: CURRENT,
-  asOf: overrides.asOf,
-  standings: overrides.standings,
-  matches,
-})
-
 // ---------------------------------------------------------------- weekly quiz
 
 /** Small deterministic generator, so a rebuild never reshuffles past weeks. */
@@ -225,4 +195,3 @@ function buildChallenge(week) {
 }
 
 await save('data/challenges.json', Array.from({ length: 53 }, (_, i) => buildChallenge(i + 1)))
-console.log(`season.json: ${matches.length} matches, ${matches.filter((m) => m.score).length} played`)

@@ -137,12 +137,13 @@ server/    PHP API, database schema and tests
 | Data | Source |
 |---|---|
 | League results, 2012/13 to 2025/26 | [openfootball/football.json](https://github.com/openfootball/football.json), public domain |
-| 2026/27 fixtures and results | openfootball, with later results and cup ties added from match reports up to 30 December 2026 |
+| This season: La Liga and Champions League matches, league table, goalscorers | [football-data.org](https://www.football-data.org), updated automatically |
+| Copa del Rey | Match reports, added by hand in `data/copa.json` |
 | News | Written for this site, each linked to its source |
 | Club crests | [luukhopman/football-logos](https://github.com/luukhopman/football-logos) and [football-logos.cc](https://football-logos.cc) |
 | Squad and honours | Public club and competition records |
 
-League results refresh from openfootball when you open the site. To rebuild the stored files, run `npm run data`.
+GitHub Actions fetches the season and publishes the site again every hour from midday to midnight UTC. It needs a free football-data.org key saved as the repository secret `FOOTBALL_DATA_TOKEN`. To update a local copy, run `FOOTBALL_DATA_TOKEN=… npm run update`. `npm run data` rebuilds the older seasons and the quiz.
 
 Ticket and shop prices, the fans in the demo, their seats and their rides are made up.
 

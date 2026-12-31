@@ -109,7 +109,7 @@ export function Home() {
             ))}
           </ol>
           <p className="note">
-            La Liga points on {longDate(season.asOf)}. The top three have played 18 matches, the others 17.
+            La Liga points on {longDate(season.asOf)}. Some teams may have a match in hand.
           </p>
         </div>
       </section>
